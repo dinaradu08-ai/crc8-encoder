@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CRC-8 Encoder - V1</title>
+  <title>CRC-8 Encoder - V2</title>
 </head>
 <body>
-  <h1>Codificator CRC-8 (V1)</h1>
+  <h1>Codificator CRC-8 (V2)</h1>
+  <p>Polinom generator utilizat: <strong>0x07</strong> (x<sup>8</sup> + x<sup>2</sup> + x + 1 -> <code>100000111</code>)</p>
 
   <div>
     <label for="bitLength">Dimensiunea șirului de biți:</label>
@@ -22,10 +23,10 @@
 
   <br />
 
-  <button id="processBtn" type="button">Preia datele (V1)</button>
+  <button id="processBtn" type="button">Calculează CRC-8 (V2)</button>
 
-  <h2>Rezultat V1:</h2>
-  <pre id="output">Nicio dată procesată încă.</pre>
+  <h2>Rezultat codificare:</h2>
+  <pre id="output">Introdu un șir de biți și apasă pe buton.</pre>
 
   <script src="app.js"></script>
 </body>
