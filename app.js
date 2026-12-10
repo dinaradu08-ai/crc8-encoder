@@ -1,12 +1,43 @@
-// V2: Implementarea algoritmului CRC-8 (polinom 0x07 -> 100000111)
+// V3: Validarea datelor de intrare și cazuri de test
 
 const bitLengthInput = document.getElementById("bitLength");
 const bitStringInput = document.getElementById("bitString");
 const processBtn = document.getElementById("processBtn");
+const testValidBtn = document.getElementById("testValidBtn");
+const testInvalidCharBtn = document.getElementById("testInvalidCharBtn");
+const testLengthMismatchBtn = document.getElementById("testLengthMismatchBtn");
 const outputEl = document.getElementById("output");
 
 // Polinomul CRC-8 standard: x^8 + x^2 + x + 1 (9 biți)
 const CRC8_POLYNOMIAL = "100000111";
+
+function validateInput(declaredLengthStr, rawBits) {
+  const errors = [];
+
+  if (!rawBits) {
+    errors.push("Șirul de biți este gol. Introdu o secvență formată din 0 și 1.");
+  } else if (!/^[01]+$/.test(rawBits)) {
+    errors.push("Șirul de biți poate conține DOAR caracterele '0' și '1'.");
+  }
+
+  let parsedLength = null;
+  if (declaredLengthStr !== "") {
+    parsedLength = Number(declaredLengthStr);
+    if (!Number.isInteger(parsedLength) || parsedLength <= 0) {
+      errors.push("Dimensiunea specificată trebuie să fie un număr întreg pozitiv (ex. 8).");
+    } else if (rawBits && rawBits.length !== parsedLength) {
+      errors.push(
+        `Lungimea șirului (${rawBits.length} biți) nu corespunde dimensiunii specificate (${parsedLength} biți).`
+      );
+    }
+  }
+
+  return {
+    isValid: errors.length === 0,
+    errors,
+    parsedLength
+  };
+}
 
 function calculateCRC8(bitString) {
   // 1. Adăugăm 8 biți de 0 la finalul șirului
@@ -33,22 +64,48 @@ function calculateCRC8(bitString) {
   };
 }
 
-processBtn.addEventListener("click", () => {
-  const declaredLength = bitLengthInput.value.trim();
+function runProcess() {
+  const declaredLengthStr = bitLengthInput.value.trim();
   const rawBits = bitStringInput.value.trim();
 
-  if (!rawBits) {
-    outputEl.textContent = "Te rog să introduci un șir de biți.";
+  const validation = validateInput(declaredLengthStr, rawBits);
+
+  if (!validation.isValid) {
+    outputEl.textContent = [
+      "EROARE DE VALIDARE:",
+      ...validation.errors.map((err) => `- ${err}`)
+    ].join("\n");
     return;
   }
 
   const result = calculateCRC8(rawBits);
 
   outputEl.textContent = [
-    `Dimensiune specificată: ${declaredLength || "(nespecificată)"}`,
+    "VALIDARE REUȘITĂ (V3)",
+    `Dimensiune specificată: ${validation.parsedLength !== null ? validation.parsedLength : "(nespecificată)"}`,
     `Șir de biți introdus:   ${rawBits} (${rawBits.length} biți)`,
     `Cod CRC-8 (binar):      ${result.crcBinary}`,
     `Cod CRC-8 (hex):        ${result.crcHex}`,
     `Șir codificat final:    ${result.encodedFrame}`
   ].join("\n");
+}
+
+processBtn.addEventListener("click", runProcess);
+
+testValidBtn.addEventListener("click", () => {
+  bitLengthInput.value = "8";
+  bitStringInput.value = "11010011";
+  runProcess();
+});
+
+testInvalidCharBtn.addEventListener("click", () => {
+  bitLengthInput.value = "5";
+  bitStringInput.value = "10201";
+  runProcess();
+});
+
+testLengthMismatchBtn.addEventListener("click", () => {
+  bitLengthInput.value = "8";
+  bitStringInput.value = "11010";
+  runProcess();
 });

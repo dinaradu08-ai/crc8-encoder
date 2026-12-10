@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CRC-8 Encoder - V2</title>
+  <title>CRC-8 Encoder - V3</title>
 </head>
 <body>
-  <h1>Codificator CRC-8 (V2)</h1>
+  <h1>Codificator CRC-8 (V3)</h1>
   <p>Polinom generator utilizat: <strong>0x07</strong> (x<sup>8</sup> + x<sup>2</sup> + x + 1 -> <code>100000111</code>)</p>
 
   <div>
@@ -23,9 +23,14 @@
 
   <br />
 
-  <button id="processBtn" type="button">Calculează CRC-8 (V2)</button>
+  <button id="processBtn" type="button">Validează și calculează CRC-8</button>
 
-  <h2>Rezultat codificare:</h2>
+  <h3>Cazuri de test rapide:</h3>
+  <button id="testValidBtn" type="button">Test valid (8 biți: 11010011)</button>
+  <button id="testInvalidCharBtn" type="button">Test caracter invalid (10201)</button>
+  <button id="testLengthMismatchBtn" type="button">Test lungime greșită (dim 8, șir 5 biți)</button>
+
+  <h2>Rezultat / Validare:</h2>
   <pre id="output">Introdu un șir de biți și apasă pe buton.</pre>
 
   <script src="app.js"></script>
