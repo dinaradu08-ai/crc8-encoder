@@ -1,8 +1,11 @@
-// V3: Validarea datelor de intrare și cazuri de test
+// V4: Interfață îmbunătățită, validare, calcul CRC-8 și acțiuni rapide
 
 const bitLengthInput = document.getElementById("bitLength");
 const bitStringInput = document.getElementById("bitString");
 const processBtn = document.getElementById("processBtn");
+const copyBtn = document.getElementById("copyBtn");
+const clearBtn = document.getElementById("clearBtn");
+const copyStatusEl = document.getElementById("copyStatus");
 const testValidBtn = document.getElementById("testValidBtn");
 const testInvalidCharBtn = document.getElementById("testInvalidCharBtn");
 const testLengthMismatchBtn = document.getElementById("testLengthMismatchBtn");
@@ -10,6 +13,13 @@ const outputEl = document.getElementById("output");
 
 // Polinomul CRC-8 standard: x^8 + x^2 + x + 1 (9 biți)
 const CRC8_POLYNOMIAL = "100000111";
+
+let lastEncodedFrame = "";
+
+function setOutput(text, stateClass = "") {
+  outputEl.textContent = text;
+  outputEl.className = stateClass;
+}
 
 function validateInput(declaredLengthStr, rawBits) {
   const errors = [];
@@ -65,32 +75,59 @@ function calculateCRC8(bitString) {
 }
 
 function runProcess() {
+  copyStatusEl.textContent = "";
   const declaredLengthStr = bitLengthInput.value.trim();
   const rawBits = bitStringInput.value.trim();
 
   const validation = validateInput(declaredLengthStr, rawBits);
 
   if (!validation.isValid) {
-    outputEl.textContent = [
-      "EROARE DE VALIDARE:",
-      ...validation.errors.map((err) => `- ${err}`)
-    ].join("\n");
+    lastEncodedFrame = "";
+    setOutput(
+      ["EROARE DE VALIDARE:", ...validation.errors.map((err) => `- ${err}`)].join("\n"),
+      "error"
+    );
     return;
   }
 
   const result = calculateCRC8(rawBits);
+  lastEncodedFrame = result.encodedFrame;
 
-  outputEl.textContent = [
-    "VALIDARE REUȘITĂ (V3)",
-    `Dimensiune specificată: ${validation.parsedLength !== null ? validation.parsedLength : "(nespecificată)"}`,
-    `Șir de biți introdus:   ${rawBits} (${rawBits.length} biți)`,
-    `Cod CRC-8 (binar):      ${result.crcBinary}`,
-    `Cod CRC-8 (hex):        ${result.crcHex}`,
-    `Șir codificat final:    ${result.encodedFrame}`
-  ].join("\n");
+  setOutput(
+    [
+      "CODIFICARE REUȘITĂ",
+      `Dimensiune specificată: ${validation.parsedLength !== null ? validation.parsedLength : "(nespecificată)"}`,
+      `Șir de biți introdus:   ${rawBits} (${rawBits.length} biți)`,
+      `Cod CRC-8 (binar):      ${result.crcBinary}`,
+      `Cod CRC-8 (hex):        ${result.crcHex}`,
+      `Șir codificat final:    ${result.encodedFrame}  [${rawBits} + ${result.crcBinary}]`
+    ].join("\n"),
+    "success"
+  );
 }
 
 processBtn.addEventListener("click", runProcess);
+
+copyBtn.addEventListener("click", async () => {
+  if (!lastEncodedFrame) {
+    copyStatusEl.textContent = "Nimic de copiat";
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(lastEncodedFrame);
+    copyStatusEl.textContent = "Copiat!";
+  } catch {
+    copyStatusEl.textContent = "Nu s-a putut copia";
+  }
+});
+
+clearBtn.addEventListener("click", () => {
+  bitLengthInput.value = "";
+  bitStringInput.value = "";
+  lastEncodedFrame = "";
+  copyStatusEl.textContent = "";
+  setOutput("Introdu un șir de biți și apasă „Calculează CRC-8”.", "");
+});
 
 testValidBtn.addEventListener("click", () => {
   bitLengthInput.value = "8";

@@ -3,35 +3,47 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CRC-8 Encoder - V3</title>
+  <title>Codificator CRC-8 (V4)</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <h1>Codificator CRC-8 (V3)</h1>
-  <p>Polinom generator utilizat: <strong>0x07</strong> (x<sup>8</sup> + x<sup>2</sup> + x + 1 -> <code>100000111</code>)</p>
+  <main class="container">
+    <h1>Codificator CRC-8</h1>
+    <p class="subtitle">
+      Polinom generator: <strong>0x07</strong> (x<sup>8</sup> + x<sup>2</sup> + x + 1 &rarr; <code>100000111</code>)
+    </p>
 
-  <div>
-    <label for="bitLength">Dimensiunea șirului de biți:</label>
-    <input type="number" id="bitLength" min="1" placeholder="ex. 8" />
-  </div>
+    <div class="field">
+      <label for="bitLength">Dimensiunea șirului de biți (opțional):</label>
+      <input type="number" id="bitLength" min="1" placeholder="ex. 8" />
+    </div>
 
-  <br />
+    <div class="field">
+      <label for="bitString">Șirul de biți (0 și 1):</label>
+      <input type="text" id="bitString" placeholder="ex. 11010011" />
+    </div>
 
-  <div>
-    <label for="bitString">Șirul de biți (0 și 1):</label>
-    <input type="text" id="bitString" placeholder="ex. 11010011" />
-  </div>
+    <div class="actions">
+      <button id="processBtn" type="button">Calculează CRC-8</button>
+      <button id="copyBtn" type="button" class="secondary">Copiază șirul codificat</button>
+      <button id="clearBtn" type="button" class="secondary">Resetează</button>
+      <span id="copyStatus" class="copy-status"></span>
+    </div>
 
-  <br />
+    <section class="tests-section">
+      <h3>Cazuri de test rapide:</h3>
+      <div class="tests">
+        <button id="testValidBtn" type="button" class="secondary">Test valid (11010011)</button>
+        <button id="testInvalidCharBtn" type="button" class="secondary">Caracter invalid (10201)</button>
+        <button id="testLengthMismatchBtn" type="button" class="secondary">Lungime greșită (dim 8, 5 biți)</button>
+      </div>
+    </section>
 
-  <button id="processBtn" type="button">Validează și calculează CRC-8</button>
-
-  <h3>Cazuri de test rapide:</h3>
-  <button id="testValidBtn" type="button">Test valid (8 biți: 11010011)</button>
-  <button id="testInvalidCharBtn" type="button">Test caracter invalid (10201)</button>
-  <button id="testLengthMismatchBtn" type="button">Test lungime greșită (dim 8, șir 5 biți)</button>
-
-  <h2>Rezultat / Validare:</h2>
-  <pre id="output">Introdu un șir de biți și apasă pe buton.</pre>
+    <section class="result-section">
+      <h2>Rezultat codificare:</h2>
+      <pre id="output">Introdu un șir de biți și apasă „Calculează CRC-8”.</pre>
+    </section>
+  </main>
 
   <script src="app.js"></script>
 </body>
